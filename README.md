@@ -1,6 +1,6 @@
 <h1 align="center">
-  <img src="icon.png" alt="Tiresias" height="40" style="vertical-align: -8px;">  Tiresias <br>
-  <sub>A Benchmark and Agent for Language-Guided Planning with World Models</sub>
+  <img src="icon.png" alt="Tiresias Logo" height="92"><br>
+  Tiresias: A Benchmark and Agent for<br>Language-Guided Planning with World Models
 </h1>
 
 <p align="center">
@@ -8,18 +8,16 @@
   Yifei Dong<sup>1,*</sup>,
   Yetong Sha<sup>1,*</sup>,
   Lingdong Kong<sup>1</sup>,
-  Qiyu Hu<sup>1</sup>, <br>
+  Qiyu Hu<sup>1</sup>,<br>
   Bohan Xiong<sup>1</sup>,
   Qi Dai<sup>2</sup>,
   Ruixiang Tang<sup>3</sup>,
   Jiachen Li<sup>4</sup>,
-  Zhi-Qi Cheng<sup>1,†</sup>
-  <br><br>
+  Zhi-Qi Cheng<sup>1,†</sup><br>
   <sup>1</sup>University of Washington &nbsp;&nbsp;
-  <sup>2</sup>Microsoft Research <br>
+  <sup>2</sup>Microsoft Research &nbsp;&nbsp;
   <sup>3</sup>Rutgers University &nbsp;&nbsp;
-  <sup>4</sup>Georgia Institute of Technology
-  <br>
+  <sup>4</sup>Georgia Institute of Technology<br>
   <sub><sup>*</sup>Equal contribution &nbsp;&nbsp; <sup>†</sup>Corresponding author</sub>
 </p>
 
@@ -28,10 +26,7 @@
     <img src="https://img.shields.io/badge/arXiv-2611.10392-b31b1b?style=flat-square&amp;logo=arxiv&amp;logoColor=white" alt="arXiv: 2611.10392">
   </a>
   <img src="https://img.shields.io/badge/Project-Coming_Soon-1f6feb?style=flat-square" alt="Project page: coming soon">
-  <img src="https://img.shields.io/badge/Hugging_Face-Coming_Soon-ffd21e?style=flat-square&amp;logo=huggingface&amp;logoColor=black" alt="Hugging Face: coming soon">
-</p>
-
-<p align="center">
+  <img src="https://img.shields.io/badge/Hugging_Face-Coming_Soon-ffd21e?style=flat-square&amp;logo=huggingface&amp;logoColor=black" alt="Hugging Face: coming soon"><br>
   <a href="#overview">Overview</a> &nbsp;&middot;&nbsp;
   <a href="#installation">Installation</a> &nbsp;&middot;&nbsp;
   <a href="#data">Data</a> &nbsp;&middot;&nbsp;
