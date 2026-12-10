@@ -1,5 +1,5 @@
 <h1 align="center">
-  <strong>Tiresias: A Benchmark and Agent for Language-Guided Planning with World Models</strong>
+  <strong>Tiresias: A Benchmark and Agent for<br>Language-Guided Planning with World Models</strong>
 </h1>
 
 <p align="center">
@@ -14,9 +14,9 @@
   Jiachen Li<sup>4</sup>,
   Zhi-Qi Cheng<sup>1,†</sup>
   <br><br>
-  <sup>1</sup>University of Washington,
-  <sup>2</sup>Microsoft Research, <br>
-  <sup>3</sup>Rutgers University,
+  <sup>1</sup>University of Washington &nbsp;&nbsp;
+  <sup>2</sup>Microsoft Research <br>
+  <sup>3</sup>Rutgers University &nbsp;&nbsp;
   <sup>4</sup>Georgia Institute of Technology
   <br>
   <sub><sup>*</sup>Equal contribution &nbsp;&nbsp; <sup>†</sup>Corresponding author</sub>
@@ -24,10 +24,19 @@
 
 <p align="center">
   <a href="https://arxiv.org/abs/2611.10392">
-    <img src="https://img.shields.io/badge/ArXiv-2611.10392-red" alt="arXiv: 2611.10392">
+    <img src="https://img.shields.io/badge/arXiv-2611.10392-b31b1b?style=flat-square&amp;logo=arxiv&amp;logoColor=white" alt="arXiv: 2611.10392">
   </a>
-  <img src="https://img.shields.io/badge/Project-Coming_soon-blue" alt="Project page: coming soon">
-  <img src="https://img.shields.io/badge/Hugging_Face-Coming_soon-yellow?logo=huggingface&amp;logoColor=white" alt="Hugging Face: coming soon">
+  <img src="https://img.shields.io/badge/Project-Coming_Soon-1f6feb?style=flat-square" alt="Project page: coming soon">
+  <img src="https://img.shields.io/badge/Hugging_Face-Coming_Soon-ffd21e?style=flat-square&amp;logo=huggingface&amp;logoColor=black" alt="Hugging Face: coming soon">
+</p>
+
+<p align="center">
+  <a href="#overview">Overview</a> &nbsp;&middot;&nbsp;
+  <a href="#installation">Installation</a> &nbsp;&middot;&nbsp;
+  <a href="#data">Data</a> &nbsp;&middot;&nbsp;
+  <a href="#training">Training</a> &nbsp;&middot;&nbsp;
+  <a href="#inference">Inference</a> &nbsp;&middot;&nbsp;
+  <a href="#citation">Citation</a>
 </p>
 
 <p align="center">
@@ -36,14 +45,37 @@
   </a>
 </p>
 
-Tiresias is a framework for language-guided planning with world models across
-navigation, robotics, 3D gaming, and driving, comprising **Tiresias-Bench** and
-**Tiresias-Agent**. Tiresias-Agent plans via selective imagination: it generates
-128 action candidates, retains eight using a Trajectory Ranker, imagines their
-visual consequences with a world model, and selects the final plan using
-trajectory and visual scores.
+---
+
+## Overview
+
+**Tiresias** is a framework for language-guided planning with world models across navigation, robotics, 3D gaming, and driving:
+
+- **Tiresias-Bench** unifies 15 datasets across four domains under a shared action interface and evaluation protocol, pairing **142,987 episodes** (~4.4M frames) with **428,961 instructions** in three styles (*Concise*, *Intricate*, and *Landmark-based*).
+- **Tiresias-Agent** plans via *selective imagination*: a Language-Conditioned Diffusion Policy (**LDP**) proposes 128 candidate trajectories, a Trajectory Ranker (**Tr-Ranker**) shortlists 8 candidates, a video-pretrained **World Model** imagines their visual consequences, and a Visual Ranker (**V-Ranker**) fuses visual and trajectory scores to select the final plan.
+
+<p align="center">
+  <a href="architecture.png">
+    <img src="architecture.png" alt="Overview of Tiresias-Agent: LDP training, World Model training, and selective-imagination inference" width="100%">
+  </a>
+  <br>
+  <em>Architecture of <strong>Tiresias-Agent</strong>: (a) LDP training, (b) Wan2.2-based world model training, and (c) two-stage selective-imagination inference.</em>
+</p>
+
+### Benchmark Domains
+
+| Domain | CLI `--domain` | Datasets | Share |
+| :--- | :--- | :--- | :---: |
+| **Robotics** | `robot` | BridgeData V2, DROID, RT-1, LIBERO | 40% |
+| **Navigation** | `navigation` | Go Stanford, RECON, SCAND, HuRoN, TartanDrive | 29% |
+| **3D Gaming** | `gaming` | Minecraft, CS:GO | 21% |
+| **Driving** | `driving` | nuScenes, KITTI-360, Waymo, Driving-Dojo | 10% |
+
+---
 
 ## Installation
+
+### Environment
 
 ```bash
 git clone https://github.com/UWMILab/Tiresias.git
@@ -52,7 +84,9 @@ conda env create -f environment.yml
 conda activate tiresias
 ```
 
-Download [Wan2.2-TI2V-5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B):
+### Pretrained Models
+
+1. Download [Wan2.2-TI2V-5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B):
 
 ```bash
 mkdir -p pretrained_models
@@ -60,17 +94,14 @@ hf download Wan-AI/Wan2.2-TI2V-5B \
   --local-dir pretrained_models/Wan2.2-TI2V-5B
 ```
 
-Clone the official [DINOv3](https://github.com/facebookresearch/dinov3)
-repository:
+2. Clone the official [DINOv3](https://github.com/facebookresearch/dinov3) repository:
 
 ```bash
 git clone https://github.com/facebookresearch/dinov3.git \
   pretrained_models/dinov3
 ```
 
-Request access to **ViT-L/16 distilled, LVD-1689M** from
-[Meta](https://ai.meta.com/resources/models-and-libraries/dinov3-downloads/),
-then download it using the URL provided by Meta:
+3. Request access to **ViT-L/16 distilled, LVD-1689M** from [Meta](https://ai.meta.com/resources/models-and-libraries/dinov3-downloads/), then download it with the URL provided by Meta:
 
 ```bash
 mkdir -p pretrained_models/dinov3_weights
@@ -78,13 +109,17 @@ wget -c "<DINOv3-download-URL>" \
   -O pretrained_models/dinov3_weights/dinov3_vitl16_pretrain_lvd1689m.pth
 ```
 
+---
+
 ## Data
+
+Download the dataset:
 
 ```bash
 bash download_data.sh
 ```
 
-The downloaded data has the following structure:
+The downloaded data follows this directory layout:
 
 ```text
 data/
@@ -104,99 +139,79 @@ data/
     └── ...
 ```
 
-Prepare all four domains:
+Prepare all four domains (or replace `all` with `navigation`, `driving`, `gaming`, or `robot` to prepare a single domain):
 
 ```bash
 python -m scripts.prepare_data --domain all
 ```
 
-Use `navigation`, `driving`, `gaming`, or `robot` instead of `all` to prepare
-one domain.
+---
 
 ## Training
 
-The examples below use `navigation`. Set `--domain` to `driving`, `gaming`, or
-`robot` to use another domain. Set `--domain all` to process all four domains;
-outputs are written to separate domain directories.
+| Stage | Module | Entry Point | Script | Output Checkpoint |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | **LDP** | `ldp/train.py` | `scripts/train_ldp.sh` | `weights/diffusion_policy/<domain>/proposal/LDP.pt` |
+| 2 | **World Model** | `lcwm/main.py` | `scripts/train_wm.sh` | `weights/world_model/<domain>/model.safetensors` |
+| 3 | **Tr-Ranker** | `rankers/tr_ranker/train.py` | `scripts/train_tr_ranker.sh` | `weights/rankers/<domain>/128_to_8/model.pt` |
+| 4 | **V-Ranker** | `rankers/v_ranker/train.py` | `scripts/train_v_ranker.sh` | `weights/rankers/<domain>/8_to_1/model.pt` |
 
-Training defaults are defined in `scripts/train_*.sh` and the corresponding
-Python entry points: `ldp/train.py`, `lcwm/main.py`,
-`rankers/tr_ranker/train.py`, and `rankers/v_ranker/train.py`.
-All four training commands accept `--data_ratio`; append `--data_ratio 0.1` to
-train a module on 10% of the training set.
+> [!NOTE]
+> The commands below use `--domain navigation` as an example. Replace it with `driving`, `gaming`, `robot`, or `all` (outputs are written to separate domain directories). All four training commands also support `--data_ratio` (e.g., `--data_ratio 0.1` trains on 10% of the training set).
 
-### 1. Language diffusion policy
+### 1. Language Diffusion Policy (LDP)
 
-Prepare the language cache:
+Prepare the language caches (`train`, `val_seen`, and `val_unseen`) and train the policy:
 
 ```bash
 python -m ldp.cache_language --domain navigation
-```
-
-This creates the language caches for `train`, `val_seen`, and `val_unseen`.
-
-Train the policy:
-
-```bash
 bash scripts/train_ldp.sh --domain navigation
 ```
 
 Checkpoint: `weights/diffusion_policy/navigation/proposal/LDP.pt`.
 
-### 2. World model
+### 2. World Model (WM)
 
-Prepare the DINOv3 features:
+Export DINOv3 features and train the world model (append `--num-processes 1` for single-GPU training):
 
 ```bash
 python -m lcwm.datasets.export_features --domain navigation
-```
-
-Train the world model:
-
-```bash
 bash scripts/train_wm.sh --domain navigation
 ```
 
-For single-GPU training, append `--num-processes 1`.
-
 Checkpoint: `weights/world_model/navigation/model.safetensors`.
 
-### 3. Trajectory Ranker
+### 3. Trajectory Ranker (Tr-Ranker)
 
-Prepare the candidates and labels:
+Generate candidate trajectories and labels, then train the Stage-1 ranker (`128 → 8`):
 
 ```bash
 bash scripts/prepare_tr_ranker.sh --domain navigation
-```
-
-Train the ranker:
-
-```bash
 bash scripts/train_tr_ranker.sh --domain navigation
 ```
 
 Checkpoint: `weights/rankers/navigation/128_to_8/model.pt`.
 
-### 4. V-Ranker
+### 4. Visual Ranker (V-Ranker)
 
-Prepare the world-model evidence and labels:
+Roll out world-model evidence and labels, then train the Stage-2 visual ranker (`8 → 1`):
 
 ```bash
 bash scripts/prepare_v_ranker.sh --domain navigation
-```
-
-Train the ranker:
-
-```bash
 bash scripts/train_v_ranker.sh --domain navigation
 ```
 
 Checkpoint: `weights/rankers/navigation/8_to_1/model.pt`.
 
+---
+
 ## Inference
 
-Run a prepared split through the full LDP → Trajectory Ranker (128→8) → World
-Model → V-Ranker and score fusion (8→1) pipeline:
+`tiresias_inference.py` runs the full **LDP → Tr-Ranker (128 → 8) → World Model → V-Ranker & Score Fusion (8 → 1)** pipeline in two mutually exclusive modes (`--split` or `--input`).
+
+### Prepared Split Mode
+
+Evaluate a complete prepared split (set `--domain` to a specific domain or `all`):
 
 ```bash
 python tiresias_inference.py \
@@ -205,16 +220,11 @@ python tiresias_inference.py \
   --output-root outputs
 ```
 
-Set `--domain` to a different domain to load only its four checkpoints, or set
-`--domain all` to process all four domains. Outputs are written to
-`outputs/<domain>/<split>/`.
+Outputs are written to `outputs/<domain>/<split>/`.
 
-To run inference on custom trajectories, set `--input` to one trajectory
-directory or to a directory containing trajectory directories. Each trajectory
-directory follows the format shown in the Data section. For example, with
-`--domain navigation`, the input can contain Navigation trajectories from
-Tiresias or other trajectories in the same format. Replace
-`YOUR_INPUT_DIRECTORY` below with the input path:
+### Custom Trajectory Mode
+
+Run inference on custom trajectories by setting `--input` to a single trajectory directory or a parent directory of trajectories following the layout in [Data](#data):
 
 ```bash
 python tiresias_inference.py \
@@ -223,15 +233,11 @@ python tiresias_inference.py \
   --output-root outputs
 ```
 
-`--split` and `--input` are two alternative modes:
+This prepares the supplied trajectories, caches their instructions, and writes outputs to `outputs/<domain>/input/`.
 
-- `--split` processes a complete prepared split and writes its results to
-  `outputs/<domain>/<split>/`.
-- `--input` prepares the supplied trajectories, caches their instructions, and
-  writes the results to `outputs/<domain>/input/`.
+### Output Artifacts
 
-Both modes produce the following pipeline artifacts. `RUN_DIRECTORY` is the
-output directory for the selected mode shown above.
+Both modes write the following artifacts to `RUN_DIRECTORY` (`outputs/<domain>/<split>/` or `outputs/<domain>/input/`):
 
 ```text
 RUN_DIRECTORY/
@@ -244,10 +250,11 @@ RUN_DIRECTORY/
 ├── fused_top1.json           # Fused Top-1 selection
 ├── selected_actions.jsonl    # Final action sequence
 ├── wm_input/
-└── videos/                   # Generated videos
+└── videos/                   # Generated rollout videos
 ```
 
-Input mode also creates the following files in the same directory:
+<details>
+<summary>Additional files created in <code>--input</code> mode</summary>
 
 ```text
 input_queries.json        # LDP inputs created from the custom trajectories
@@ -257,3 +264,23 @@ input_language.pt         # Cached instruction embeddings
 input_frames/             # Canonically named context frames
 ```
 
+</details>
+
+---
+
+## Citation
+
+If you find Tiresias useful in your research, please consider citing:
+
+```bibtex
+@article{wu2026tiresias,
+  title={Tiresias: A Benchmark and Agent for Language-Guided Planning with World Models},
+  author={Wu, Fengyi and Dong, Yifei and Sha, Yetong and Kong, Lingdong and Hu, Qiyu and Xiong, Bohan and Dai, Qi and Tang, Ruixiang and Li, Jiachen and Cheng, Zhi-Qi},
+  journal={arXiv preprint arXiv:2611.10392},
+  year={2026}
+}
+```
+
+## Acknowledgments
+
+This codebase builds upon [Wan2.2](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) and [DINOv3](https://github.com/facebookresearch/dinov3). We thank the authors for releasing their models and code.
