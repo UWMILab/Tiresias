@@ -1,5 +1,9 @@
 <h1 align="center">
+<<<<<<< HEAD
   <img src="icon.png" alt="Tiresias" height="40" style="vertical-align: -8px;">  Tiresias <br>
+=======
+  Tiresias <img src="icon.png" alt="Tiresias" height="40" align="absmiddle"><br>
+>>>>>>> 5b79ddf4e5022ace37b77f643a41ee9f5a304dd0
   <sub>A Benchmark and Agent for Language-Guided Planning with World Models</sub>
 </h1>
 
