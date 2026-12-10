@@ -1,5 +1,6 @@
 <h1 align="center">
-  <strong>Tiresias: A Benchmark and Agent for<br>Language-Guided Planning with World Models</strong>
+  Tiresias <img src="icon.png" alt="Tiresias" height="46" align="absmiddle"><br>
+  <sub>A Benchmark and Agent for Language-Guided Planning with World Models</sub>
 </h1>
 
 <p align="center">
@@ -64,12 +65,12 @@
 
 ### Benchmark Domains
 
-| Domain | CLI `--domain` | Datasets | Share |
-| :--- | :--- | :--- | :---: |
-| **Robotics** | `robot` | BridgeData V2, DROID, RT-1, LIBERO | 40% |
-| **Navigation** | `navigation` | Go Stanford, RECON, SCAND, HuRoN, TartanDrive | 29% |
-| **3D Gaming** | `gaming` | Minecraft, CS:GO | 21% |
-| **Driving** | `driving` | nuScenes, KITTI-360, Waymo, Driving-Dojo | 10% |
+| Domain | CLI `--domain` | Datasets |
+| :--- | :--- | :--- |
+| **Navigation** | `navigation` | Go Stanford, RECON, SCAND, HuRoN, TartanDrive |
+| **Robotics** | `robot` | BridgeData V2, DROID, RT-1, LIBERO |
+| **3D Gaming** | `gaming` | Minecraft, CS:GO |
+| **Driving** | `driving` | nuScenes, KITTI-360, Waymo, Driving-Dojo |
 
 ---
 
