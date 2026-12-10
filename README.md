@@ -1,26 +1,29 @@
 <h1 align="center">
-  <strong> Tiresias: Towards Language-Conditioned World Models</strong>
+  <strong>Tiresias: A Benchmark and Agent for Language-Guided Planning with World Models</strong>
 </h1>
 
 <p align="center">
   Fengyi Wu<sup>1,*</sup>,
   Yifei Dong<sup>1,*</sup>,
   Yetong Sha<sup>1,*</sup>,
-  Lingdong Kong<sup>2</sup>,
-  Qiyu Hu<sup>1</sup>,
-  Bohan Xiong<sup>1</sup>, <br>
-  Qi Dai<sup>3</sup>,
-  Alexander G. Hauptmann<sup>4</sup>,
+  Lingdong Kong<sup>1</sup>,
+  Qiyu Hu<sup>1</sup>, <br>
+  Bohan Xiong<sup>1</sup>,
+  Qi Dai<sup>2</sup>,
+  Ruixiang Tang<sup>3</sup>,
+  Jiachen Li<sup>4</sup>,
   Zhi-Qi Cheng<sup>1,†</sup>
   <br><br>
   <sup>1</sup>University of Washington,
-  <sup>2</sup>National University of Singapore, <br>
-  <sup>3</sup>Microsoft Research,
-  <sup>4</sup>Carnegie Mellon University
+  <sup>2</sup>Microsoft Research, <br>
+  <sup>3</sup>Rutgers University,
+  <sup>4</sup>Georgia Institute of Technology
+  <br>
+  <sub><sup>*</sup>Equal contribution &nbsp;&nbsp; <sup>†</sup>Corresponding author</sub>
 </p>
 
 <p align="center">
-  <a href="https://arxiv.org/abs/2611.10392v1">
+  <a href="https://arxiv.org/abs/2611.10392">
     <img src="https://img.shields.io/badge/ArXiv-2611.10392-red" alt="arXiv: 2611.10392">
   </a>
   <img src="https://img.shields.io/badge/Project-Coming_soon-blue" alt="Project page: coming soon">
@@ -29,14 +32,16 @@
 
 <p align="center">
   <a href="highlight.png">
-    <img src="highlight.png" alt="Overview of LCWM, LCWM-Bench, and Tiresias" width="100%">
+    <img src="highlight.png" alt="Overview of the Tiresias framework, Tiresias-Bench, and Tiresias-Agent" width="100%">
   </a>
 </p>
 
-Tiresias is a language-conditioned planning and world-modeling system for
-navigation, driving, 3D gaming, and robot manipulation. It generates 128 action
-candidates, retains eight using a Trajectory Ranker, and selects the final plan
-based on world-model evidence.
+Tiresias is a framework for language-guided planning with world models across
+navigation, robotics, 3D gaming, and driving, comprising **Tiresias-Bench** and
+**Tiresias-Agent**. Tiresias-Agent plans via selective imagination: it generates
+128 action candidates, retains eight using a Trajectory Ranker, imagines their
+visual consequences with a world model, and selects the final plan using
+trajectory and visual scores.
 
 ## Installation
 
