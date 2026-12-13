@@ -237,20 +237,6 @@ def closedness(source: str, value: np.ndarray) -> np.ndarray:
     return np.clip(value, 0.0, 1.0)
 
 
-def robot_absolute_action(
-    pose: np.ndarray, grip: np.ndarray, indices: np.ndarray
-) -> np.ndarray:
-    rotation = euler_matrix(pose[:, 3:6])
-    values = []
-    for start, end in zip(indices[:-1], indices[1:]):
-        relative_rotation = rotation[start].T @ rotation[end]
-        translation = rotation[start].T @ (pose[end, :3] - pose[start, :3])
-        values.append(
-            np.concatenate((translation, matrix_euler(relative_rotation), [grip[end]]))
-        )
-    return np.asarray(values, dtype=np.float64)
-
-
 def robot_relative_action(raw: np.ndarray, indices: np.ndarray) -> np.ndarray:
     values = []
     for start, end in zip(indices[:-1], indices[1:]):
@@ -265,94 +251,67 @@ def robot_relative_action(raw: np.ndarray, indices: np.ndarray) -> np.ndarray:
     return np.asarray(values, dtype=np.float64)
 
 
-def robot_source_action(
-    source: str,
-    pose: np.ndarray,
-    grip: np.ndarray,
-    indices: np.ndarray,
-    frame_count: int,
-) -> np.ndarray:
-    pose = np.asarray(pose, dtype=np.float32)
-    grip = np.asarray(grip, dtype=np.float32)
-    if source == "DROID":
-        transition = pose[1:frame_count] - pose[: frame_count - 1]
-        transition[:, 3:6] = (transition[:, 3:6] + np.pi) % (2.0 * np.pi) - np.pi
-        transition_grip = grip[1:frame_count]
-    else:
-        transition = pose[: frame_count - 1].copy()
-        transition_grip = grip[: frame_count - 1]
-    step_action = np.concatenate((transition, transition_grip[:, None]), axis=-1)
-    values = []
-    for start, end in zip(indices[:-1], indices[1:]):
-        segment = step_action[int(start) : int(end)]
-        values.append(np.concatenate((segment[:, :6].sum(axis=0), segment[-1, 6:7])))
-    return np.asarray(values, dtype=np.float32)
-
-
 ROBOT_SCHEMA = "tiresias.robot.transitions.v2"
 ROBOT_FIELDS = ("delta_x", "delta_y", "delta_z", "delta_roll", "delta_pitch", "delta_yaw")
-
-
-def migrate_robot_transitions(payload, source, n_frames):
-    """Convert a legacy robot record without changing its frame or gripper convention.
-
-    A recorded DROID Cartesian pose is not the same thing as a relative action
-    command in RT-1/LIBERO. BridgeDataV2 and already-versioned data are not inputs.
-    """
-    if source not in {"DROID", "RT-1", "LIBERO_agent", "LIBERO_wrist"}:
-        raise ValueError(f"unsupported migration source: {source}")
-    if "action_schema" in payload:
-        raise ValueError("refusing to migrate a versioned record twice")
-    names = (*ROBOT_FIELDS, "gripper")
-    arrays = [np.asarray(payload[k]).reshape(-1) for k in names]
-    if n_frames < 2 or any(len(x) != n_frames for x in arrays):
-        raise ValueError("expected exactly one legacy row per frame")
-    if any(not np.isfinite(x).all() for x in arrays):
-        raise ValueError("non-finite legacy robot field")
-    new = dict(payload)
-    if source == "DROID":
-        pose = np.stack(arrays[:6], axis=-1).astype(np.float64)
-        rotation = euler_matrix(pose[:, 3:6])
-        inv = np.swapaxes(rotation[:-1], -2, -1)
-        xyz = (inv @ np.diff(pose[:, :3], axis=0)[..., None])[..., 0]
-        step = np.concatenate((xyz, matrix_euler(inv @ rotation[1:])), axis=-1)
-        for j, name in enumerate(ROBOT_FIELDS):
-            new[name] = step[:, j].copy()
-        new["gripper"] = arrays[-1][1:].copy()
-        # Historical WM checkpoints condition on base-frame coordinate differences,
-        # not on body-frame SE(3) increments. These are two different projections.
-        wm_step = np.diff(pose.astype(np.float32), axis=0)
-        wm_step[:, 3:6] = (wm_step[:, 3:6] + np.pi) % (2.0 * np.pi) - np.pi
-        new["wm_source_delta"] = wm_step
-        new["robot_motion_kind"] = "eef_body_relative_pose"
-    else:
-        for name, arr in zip(names, arrays):
-            new[name] = arr[:-1].copy()
-        new["robot_motion_kind"] = "source_relative_control"
-    new["action_schema"] = ROBOT_SCHEMA
-    return new
+ROBOT_CONTROL_SOURCES = {"RT-1", "LIBERO_wrist", "LIBERO_agent"}
 
 
 def read_robot_transitions(payload, source, n_frames):
-    """Read frame i -> i+1 steps; compose them when frames are subsampled."""
-    if payload["action_schema"] != ROBOT_SCHEMA:
-        raise ValueError(f"unknown Robot action schema: {payload['action_schema']!r}")
-    motion = payload["robot_motion_kind"]
-    known = {"DROID", "RT-1", "LIBERO_wrist", "LIBERO_agent"}
-    if source not in known or motion != ("eef_body_relative_pose" if source == "DROID" else "source_relative_control"):
-        raise ValueError("robot source and motion representation disagree")
-    arrays = [np.asarray(payload[k], dtype=np.float64) for k in (*ROBOT_FIELDS, "gripper")]
-    if any(x.shape != (n_frames - 1,) or not np.isfinite(x).all() for x in arrays):
-        raise ValueError("versioned Robot action must contain exactly N-1 finite rows")
-    pose = np.stack(arrays[:6], axis=-1)
-    grip = closedness(source, arrays[-1])
+    """Compose relative controls across sampled frames and keep the WM convention."""
+    versioned = "action_schema" in payload
+    if versioned:
+        if payload["action_schema"] != ROBOT_SCHEMA:
+            raise ValueError(f"unknown Robot action schema: {payload['action_schema']!r}")
+        if source == "DROID":
+            kind = "eef_body_relative_pose"
+        elif source in ROBOT_CONTROL_SOURCES:
+            kind = "source_relative_control"
+        else:
+            raise ValueError(f"unsupported versioned Robot source: {source}")
+        if payload.get("robot_motion_kind") != kind:
+            raise ValueError("robot source and motion representation disagree")
+
+    fields = [np.asarray(payload[k], dtype=np.float64) for k in (*ROBOT_FIELDS, "gripper")]
+    if not versioned:
+        fields = [x.reshape(-1) for x in fields]
+    if any(x.shape != (fields[0].size,) or not np.isfinite(x).all() for x in fields):
+        raise ValueError("invalid Robot action channels")
+
+    pose = np.stack(fields[:6], axis=-1)
+    grip = closedness(source, fields[-1])
     indices = frame_indices(n_frames, maximum=33, minimum=5)
-    action = robot_relative_action(np.column_stack((pose, grip)), indices)
-    wm_pose = np.asarray(payload["wm_source_delta"], dtype=np.float32) if source == "DROID" else pose.astype(np.float32)
+    legacy_rows = not versioned and len(pose) == n_frames
+    if legacy_rows and source == "DROID":
+        # Only legacy DROID stored absolute poses, one per observation.
+        start, end = indices[:-1], indices[1:]
+        rotation = euler_matrix(pose[:, 3:6])
+        inv = np.swapaxes(rotation[start], -2, -1)
+        xyz = (inv @ (pose[end, :3] - pose[start, :3])[..., None])[..., 0]
+        action = np.column_stack((xyz, matrix_euler(inv @ rotation[end]), grip[end]))
+        wm_pose = np.diff(pose.astype(np.float32), axis=0)
+        wm_pose[:, 3:6] = (wm_pose[:, 3:6] + np.pi) % (2.0 * np.pi) - np.pi
+        grip = grip[1:]
+    else:
+        # Legacy RT-1/LIBERO had one extra command with no next observation.
+        if legacy_rows and source in ROBOT_CONTROL_SOURCES:
+            pose, grip = pose[:-1], grip[:-1]
+        if len(pose) != n_frames - 1:
+            raise ValueError("Robot actions must contain exactly N-1 rows")
+        action = robot_relative_action(np.column_stack((pose, grip)), indices)
+        # DROID checkpoints use base-frame differences, not local pose increments.
+        if source == "DROID" and "wm_source_delta" not in payload:
+            raise ValueError("relative DROID actions require wm_source_delta")
+        wm_pose = np.asarray(
+            payload["wm_source_delta"] if source == "DROID" else pose, dtype=np.float32
+        )
+
     if wm_pose.shape != (n_frames - 1, 6) or not np.isfinite(wm_pose).all():
         raise ValueError("invalid Robot world-model transition projection")
     wm = np.column_stack((wm_pose, grip.astype(np.float32)))
-    source_action = np.stack([np.r_[wm[i:j, :6].sum(0), wm[j - 1, 6]] for i, j in zip(indices[:-1], indices[1:])])
+    source_action = np.stack([
+        np.r_[wm[i:j, :6].sum(0), wm[j - 1, 6]]
+        for i, j in zip(indices[:-1], indices[1:])
+    ])
     return indices, action, source_action
 
 
@@ -402,35 +361,8 @@ def load_sample(
         else:
             indices = frame_indices(available, minimum=PLAN_START + 2)
             action = navigation_action(position[:available], yaw[:available])
-    elif "action_schema" in payload:
-        indices, action, source_action = read_robot_transitions(payload, source, len(frames))
     else:
-        pose = np.stack(
-            [
-                np.asarray(payload[name], dtype=np.float64).reshape(-1)
-                for name in (
-                    "delta_x",
-                    "delta_y",
-                    "delta_z",
-                    "delta_roll",
-                    "delta_pitch",
-                    "delta_yaw",
-                )
-            ],
-            axis=-1,
-        )
-        grip = closedness(source, payload["gripper"])
-        if source == "DROID":
-            available = min(len(frames), len(pose), len(grip))
-            indices = frame_indices(available, maximum=33, minimum=5)
-            action = robot_absolute_action(pose, grip, indices)
-        else:
-            available = min(len(frames), len(pose) + 1, len(grip) + 1)
-            indices = frame_indices(available, maximum=33, minimum=5)
-            usable = available - 1
-            raw = np.concatenate((pose[:usable], grip[:usable, None]), axis=-1)
-            action = robot_relative_action(raw, indices)
-        source_action = robot_source_action(source, pose, grip, indices, available)
+        indices, action, source_action = read_robot_transitions(payload, source, len(frames))
     if not np.isfinite(action).all():
         raise ValueError(f"{pkl_path}: non-finite action")
     trajectory_id = "__".join(relative.parts)
