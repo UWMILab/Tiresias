@@ -258,8 +258,7 @@ ROBOT_CONTROL_SOURCES = {"RT-1", "LIBERO_wrist", "LIBERO_agent"}
 
 def read_robot_transitions(payload, source, n_frames):
     """Compose relative controls across sampled frames and keep the WM convention."""
-    versioned = "action_schema" in payload
-    if versioned:
+    if "action_schema" in payload:
         if payload["action_schema"] != ROBOT_SCHEMA:
             raise ValueError(f"unknown Robot action schema: {payload['action_schema']!r}")
         if source == "DROID":
@@ -272,38 +271,20 @@ def read_robot_transitions(payload, source, n_frames):
             raise ValueError("robot source and motion representation disagree")
 
     fields = [np.asarray(payload[k], dtype=np.float64) for k in (*ROBOT_FIELDS, "gripper")]
-    if not versioned:
-        fields = [x.reshape(-1) for x in fields]
-    if any(x.shape != (fields[0].size,) or not np.isfinite(x).all() for x in fields):
-        raise ValueError("invalid Robot action channels")
+    if any(x.shape != (n_frames - 1,) or not np.isfinite(x).all() for x in fields):
+        raise ValueError("Robot action channels must contain exactly N-1 finite values")
 
     pose = np.stack(fields[:6], axis=-1)
     grip = closedness(source, fields[-1])
     indices = frame_indices(n_frames, maximum=33, minimum=5)
-    legacy_rows = not versioned and len(pose) == n_frames
-    if legacy_rows and source == "DROID":
-        # Only legacy DROID stored absolute poses, one per observation.
-        start, end = indices[:-1], indices[1:]
-        rotation = euler_matrix(pose[:, 3:6])
-        inv = np.swapaxes(rotation[start], -2, -1)
-        xyz = (inv @ (pose[end, :3] - pose[start, :3])[..., None])[..., 0]
-        action = np.column_stack((xyz, matrix_euler(inv @ rotation[end]), grip[end]))
-        wm_pose = np.diff(pose.astype(np.float32), axis=0)
-        wm_pose[:, 3:6] = (wm_pose[:, 3:6] + np.pi) % (2.0 * np.pi) - np.pi
-        grip = grip[1:]
-    else:
-        # Legacy RT-1/LIBERO had one extra command with no next observation.
-        if legacy_rows and source in ROBOT_CONTROL_SOURCES:
-            pose, grip = pose[:-1], grip[:-1]
-        if len(pose) != n_frames - 1:
-            raise ValueError("Robot actions must contain exactly N-1 rows")
-        action = robot_relative_action(np.column_stack((pose, grip)), indices)
-        # DROID checkpoints use base-frame differences, not local pose increments.
-        if source == "DROID" and "wm_source_delta" not in payload:
-            raise ValueError("relative DROID actions require wm_source_delta")
-        wm_pose = np.asarray(
-            payload["wm_source_delta"] if source == "DROID" else pose, dtype=np.float32
-        )
+    action = robot_relative_action(np.column_stack((pose, grip)), indices)
+
+    # DROID checkpoints use base-frame differences, not local pose increments.
+    if source == "DROID" and "wm_source_delta" not in payload:
+        raise ValueError("relative DROID actions require wm_source_delta")
+    wm_pose = np.asarray(
+        payload["wm_source_delta"] if source == "DROID" else pose, dtype=np.float32
+    )
 
     if wm_pose.shape != (n_frames - 1, 6) or not np.isfinite(wm_pose).all():
         raise ValueError("invalid Robot world-model transition projection")
