@@ -14,10 +14,10 @@
   Ruixiang Tang<sup>3</sup>,
   Jiachen Li<sup>4</sup>,
   Zhi-Qi Cheng<sup>1,†</sup><br>
-  <sup>1</sup>University of Washington &nbsp;&nbsp;
-  <sup>2</sup>Microsoft Research &nbsp;&nbsp;
-  <sup>3</sup>Rutgers University &nbsp;&nbsp;
-  <sup>4</sup>Georgia Institute of Technology<br>
+  <img src="assets/affiliations/washington.svg" alt="1. University of Washington">
+  <img src="assets/affiliations/microsoft.svg" alt="2. Microsoft Research">
+  <img src="assets/affiliations/rutgers.svg" alt="3. Rutgers University">
+  <img src="assets/affiliations/georgia-tech.svg" alt="4. Georgia Institute of Technology"><br>
   <sub><sup>*</sup>Equal contribution &nbsp;&nbsp; <sup>†</sup>Corresponding author</sub>
 </p>
 

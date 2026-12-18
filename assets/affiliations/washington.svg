@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="218" height="24" viewBox="0 0 218 24">
+  <title>1. University of Washington</title>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; fill: #1f2328; }
+    @media (prefers-color-scheme: dark) { text { fill: #f0f6fc; } }
+  </style>
+  <text x="0" y="11" font-size="11">1</text>
+  <svg x="10" y="4.5" width="25" height="17" viewBox="90 0 224 155">
+    <!-- https://commons.wikimedia.org/wiki/File:Washington_Huskies_logo.svg -->
+    <style>
+      @media (prefers-color-scheme: dark) {
+        path { stroke: #e8d3a2; stroke-width: 10; paint-order: stroke; }
+      }
+    </style>
+    <path fill="#33006f" transform="translate(0 664.2) scale(1 -1)" d="m251.44 657.66v-25.581h17.98l-20.07-74.696s-24.562 98.886-24.912 100.28h-25.98c-0.36467-1.3611-26.944-100.28-26.944-100.28l-18.486 74.703h18.722v25.581h-75.093v-25.581h16.639s28.71-114.84 29.06-116.24h40.309c0.35362 1.3629 19.236 73.143 19.236 73.143s17.946-71.758 18.287-73.143h40.308c0.35915 1.374 30.574 116.24 30.574 116.24h16.504v25.581z"/>
+  </svg>
+  <text x="40" y="18" font-size="14.5" textLength="168" lengthAdjust="spacingAndGlyphs">University of Washington</text>
+</svg>
