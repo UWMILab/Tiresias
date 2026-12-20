@@ -26,7 +26,9 @@
     <img src="https://img.shields.io/badge/arXiv-2611.10392-b31b1b?style=flat-square&amp;logo=arxiv&amp;logoColor=white" alt="arXiv: 2611.10392">
   </a>
   <img src="https://img.shields.io/badge/Project-Coming_Soon-1f6feb?style=flat-square" alt="Project page: coming soon">
-  <img src="https://img.shields.io/badge/Hugging_Face-Coming_Soon-ffd21e?style=flat-square&amp;logo=huggingface&amp;logoColor=black" alt="Hugging Face: coming soon"><br>
+  <a href="https://huggingface.co/datasets/fly1113/Tiresias-Bench">
+    <img src="https://img.shields.io/badge/Hugging_Face-Tiresias--Bench-ffd21e?style=flat-square&amp;logo=huggingface&amp;logoColor=black" alt="Tiresias-Bench on Hugging Face">
+  </a><br>
   <a href="#overview">Overview</a> &nbsp;&middot;&nbsp;
   <a href="#installation">Installation</a> &nbsp;&middot;&nbsp;
   <a href="#data">Data</a> &nbsp;&middot;&nbsp;
@@ -109,13 +111,19 @@ wget -c "<DINOv3-download-URL>" \
 
 ## Data
 
-Download the dataset:
+[Tiresias-Bench](https://huggingface.co/datasets/fly1113/Tiresias-Bench) provides one archive per domain and split. Run the following commands from the repository root. To download just one domain, keep only its name in the outer loop.
 
 ```bash
-bash download_data.sh
+for domain in navigation driving gaming robot; do
+  hf download fly1113/Tiresias-Bench --repo-type dataset \
+    --include "$domain/*.tar" --local-dir data
+  for split in train val_seen val_unseen; do
+    tar -xf "data/$domain/$split.tar" -C "data/$domain"
+  done
+done
 ```
 
-The downloaded data follows this directory layout:
+The extracted data follows this directory layout:
 
 ```text
 data/
@@ -135,11 +143,13 @@ data/
     └── ...
 ```
 
-Prepare all four domains (or replace `all` with `navigation`, `driving`, `gaming`, or `robot` to prepare a single domain):
+Prepare the data for [training](#training) and [inference](#inference). If you downloaded only one domain, replace `all` with its name (e.g., `navigation`).
 
 ```bash
 python -m scripts.prepare_data --domain all
 ```
+
+Prepared data is written to `data/processed/<domain>/`.
 
 ---
 
