@@ -3,8 +3,7 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
-# Replace this value with the published Hugging Face dataset repository ID.
-REPO_ID="ORGANIZATION/DATASET"
+REPO_ID="fly1113/Tiresias-Bench"
 
 if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
   echo "Usage: bash download_data.sh"
@@ -12,10 +11,6 @@ if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
 fi
 if [ "$#" -ne 0 ]; then
   echo "Usage: bash download_data.sh" >&2
-  exit 1
-fi
-if [ "${REPO_ID}" = "ORGANIZATION/DATASET" ]; then
-  echo "The Hugging Face dataset repository has not been configured yet." >&2
   exit 1
 fi
 
