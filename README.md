@@ -111,16 +111,10 @@ wget -c "<DINOv3-download-URL>" \
 
 ## Data
 
-[Tiresias-Bench](https://huggingface.co/datasets/fly1113/Tiresias-Bench) provides one archive per domain and split. Run the following commands from the repository root. To download just one domain, keep only its name in the outer loop.
+[Tiresias-Bench](https://huggingface.co/datasets/fly1113/Tiresias-Bench) is hosted on Hugging Face. From the repository root, run the following command to download and extract all four domains into `data/`:
 
 ```bash
-for domain in navigation driving gaming robot; do
-  hf download fly1113/Tiresias-Bench --repo-type dataset \
-    --include "$domain/*.tar" --local-dir data
-  for split in train val_seen val_unseen; do
-    tar -xf "data/$domain/$split.tar" -C "data/$domain"
-  done
-done
+bash download_data.sh
 ```
 
 The extracted data follows this directory layout:
@@ -143,7 +137,7 @@ data/
     └── ...
 ```
 
-Prepare the data for [training](#training) and [inference](#inference). If you downloaded only one domain, replace `all` with its name (e.g., `navigation`).
+Prepare the data for [training](#training) and [inference](#inference). To prepare a single domain, replace `all` with its name (e.g., `navigation`).
 
 ```bash
 python -m scripts.prepare_data --domain all
