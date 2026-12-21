@@ -25,7 +25,9 @@
   <a href="https://arxiv.org/abs/2611.10392">
     <img src="https://img.shields.io/badge/arXiv-2611.10392-b31b1b?style=flat-square&amp;logo=arxiv&amp;logoColor=white" alt="arXiv: 2611.10392">
   </a>
-  <img src="https://img.shields.io/badge/Project-Coming_Soon-1f6feb?style=flat-square" alt="Project page: coming soon">
+  <a href="https://github.com/UWMILab/Tiresias">
+    <img src="https://img.shields.io/badge/Project-Tiresias-1f6feb?style=flat-square" alt="Project: Tiresias">
+  </a>
   <a href="https://huggingface.co/datasets/fly1113/Tiresias-Bench">
     <img src="https://img.shields.io/badge/Hugging_Face-Tiresias--Bench-ffd21e?style=flat-square&amp;logo=huggingface&amp;logoColor=black" alt="Tiresias-Bench on Hugging Face">
   </a><br>
